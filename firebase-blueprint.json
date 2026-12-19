@@ -1,0 +1,355 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized system administrator profile keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "status", "createdAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Academic department.",
+      "type": "object",
+      "properties": {
+        "departmentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentCode": { "type": "string", "minLength": 2, "maxLength": 16, "pattern": "^[A-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["departmentName", "departmentCode", "status", "createdAt"]
+    },
+    "ClassSection": {
+      "title": "ClassSection",
+      "description": "Academic class and section cohort.",
+      "type": "object",
+      "properties": {
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "year": { "type": "integer" },
+        "semester": { "type": "integer" },
+        "section": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["departmentId", "year", "semester", "section", "status", "createdAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Physical classroom with registered BLE beacon configuration.",
+      "type": "object",
+      "properties": {
+        "roomName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "floor": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "dimensions": { "type": "string", "maxLength": 64 },
+        "beaconId": { "type": "string", "maxLength": 64 },
+        "beaconConfigStatus": { "type": "string", "enum": ["PENDING_HARDWARE", "CONFIGURED", "UNCONFIGURED"] },
+        "beaconUuid": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "major": { "type": "integer" },
+        "minor": { "type": "integer" },
+        "rssiThreshold": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "MAINTENANCE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomName", "floor", "beaconUuid", "major", "minor", "rssiThreshold", "status", "createdAt"]
+    },
+    "Faculty": {
+      "title": "Faculty",
+      "description": "Faculty member record (non-PII directory info).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "facultyCode": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "departmentId", "status", "createdAt", "updatedAt"]
+    },
+    "FacultyPrivateContact": {
+      "title": "FacultyPrivateContact",
+      "description": "Isolated faculty PII (email and hashed password metadata).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student academic identity (non-PII fields for cohort lists).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "usn": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "enrollmentStatus": { "type": "string", "enum": ["NOT_ENROLLED", "ENROLLED", "REVOKED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["usn", "fullName", "departmentId", "classId", "status", "enrollmentStatus", "createdAt", "updatedAt"]
+    },
+    "StudentPrivateContact": {
+      "title": "StudentPrivateContact",
+      "description": "Isolated student PII and hashed credential metadata.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "phone", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Course subject assigned to a faculty member and class.",
+      "type": "object",
+      "properties": {
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "facultyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectName", "subjectCode", "facultyId", "classId", "createdAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Recurring weekly class schedule period.",
+      "type": "object",
+      "properties": {
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dayOfWeek": { "type": "integer" },
+        "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "classroomId", "facultyId", "classId", "dayOfWeek", "startTime", "endTime", "createdAt"]
+    },
+    "FaceEmbedding": {
+      "title": "FaceEmbedding",
+      "description": "AES-256-GCM encrypted student biometric facial template.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "encryptedEmbedding": { "type": "string", "minLength": 16, "maxLength": 16384 },
+        "iv": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "authTag": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "modelVersion": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "sampleCount": { "type": "integer" },
+        "consentAccepted": { "type": "boolean" },
+        "consentTimestamp": { "type": "string", "format": "date-time" },
+        "enrollmentStatus": { "type": "string", "enum": ["ENROLLED", "REVOKED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "uid", "encryptedEmbedding", "iv", "authTag", "modelVersion", "sampleCount", "consentAccepted", "consentTimestamp", "enrollmentStatus", "createdAt", "updatedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Faculty-opened attendance window for a class period.",
+      "type": "object",
+      "properties": {
+        "timetableId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "startTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "endTime": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "status": { "type": "string", "enum": ["OPEN", "CLOSED", "CANCELLED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectId", "classroomId", "facultyId", "classId", "sessionDate", "startTime", "endTime", "status", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Unique attendance outcome keyed by {sessionId}_{studentId}.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "EXCUSED"] },
+        "verificationStatus": { "type": "string", "enum": ["VERIFIED", "MANUAL_OVERRIDE", "REJECTED"] },
+        "verificationReceipt": { "type": "string", "maxLength": 512 },
+        "correctionReason": { "type": "string", "maxLength": 300 },
+        "correctedBy": { "type": "string", "maxLength": 128 },
+        "markedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "uid", "sessionId", "classId", "subjectId", "status", "verificationStatus", "markedAt", "updatedAt"]
+    },
+    "VerificationLog": {
+      "title": "VerificationLog",
+      "description": "Pipeline audit log for beacon, liveness, and face match outcomes.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "beaconStatus": { "type": "string", "enum": ["PASSED", "FAILED", "SIMULATED_PASSED", "PENDING"] },
+        "livenessStatus": { "type": "string", "enum": ["PASSED", "FAILED", "PENDING"] },
+        "faceMatchStatus": { "type": "string", "enum": ["PASSED", "FAILED", "PENDING"] },
+        "similarityScore": { "type": "number" },
+        "failureReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "uid", "sessionId", "beaconStatus", "livenessStatus", "faceMatchStatus", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative and attendance override audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "entityType", "entityId", "reason", "createdAt"]
+    },
+    "RoleLookup": {
+      "title": "RoleLookup",
+      "description": "O(1) UID-to-entity mapping for RBAC enforcement in Firestore rules.",
+      "type": "object",
+      "properties": {
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entityId", "uid", "updatedAt"]
+    },
+    "AdminBootstrapSentinel": {
+      "title": "AdminBootstrapSentinel",
+      "description": "Single-use atomic sentinel recording initial administrator provisioning.",
+      "type": "object",
+      "properties": {
+        "claimedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "claimedEmail": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["claimedByUid", "claimedEmail", "createdAt"]
+    },
+    "SystemSecurityConfig": {
+      "title": "SystemSecurityConfig",
+      "description": "Persisted biometric and presentation attack detection security thresholds.",
+      "type": "object",
+      "properties": {
+        "faceSimilarityThreshold": { "type": "number" },
+        "minTemporalVariance": { "type": "number" },
+        "minDepthParallax": { "type": "number" },
+        "minQualityScore": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 180 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["faceSimilarityThreshold", "minTemporalVariance", "minDepthParallax", "minQualityScore", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admin role records keyed by Firebase Auth UID."
+    },
+    "/faculty_by_uid/{uid}": {
+      "schema": { "$ref": "#/entities/RoleLookup" },
+      "description": "Maps Firebase UID to facultyId for RBAC."
+    },
+    "/students_by_uid/{uid}": {
+      "schema": { "$ref": "#/entities/RoleLookup" },
+      "description": "Maps Firebase UID to studentId and classId for RBAC."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Academic departments."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassSection" },
+      "description": "Class and section cohorts."
+    },
+    "/classrooms/{classroomId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Classrooms and BLE beacon configurations."
+    },
+    "/faculty/{facultyId}": {
+      "schema": { "$ref": "#/entities/Faculty" },
+      "description": "Faculty directory records."
+    },
+    "/faculty/{facultyId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/FacultyPrivateContact" },
+      "description": "Isolated faculty PII."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student academic identity records."
+    },
+    "/students/{studentId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StudentPrivateContact" },
+      "description": "Isolated student PII and password hash."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Academic subjects."
+    },
+    "/timetable/{timetableId}": {
+      "schema": { "$ref": "#/entities/TimetableSlot" },
+      "description": "Weekly timetable slots."
+    },
+    "/face_embeddings/{studentId}": {
+      "schema": { "$ref": "#/entities/FaceEmbedding" },
+      "description": "Encrypted biometric templates keyed by studentId."
+    },
+    "/attendance_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Faculty-configured attendance sessions."
+    },
+    "/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Unique student attendance records."
+    },
+    "/verification_logs/{logId}": {
+      "schema": { "$ref": "#/entities/VerificationLog" },
+      "description": "Multi-stage verification audit logs."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "System and manual attendance correction audit trail."
+    },
+    "/system/{docId}": {
+      "schema": { "$ref": "#/entities/AdminBootstrapSentinel" },
+      "description": "System initialization sentinel (admin_bootstrap)."
+    },
+    "/system_config/{configId}": {
+      "schema": { "$ref": "#/entities/SystemSecurityConfig" },
+      "description": "System-wide security configuration (security)."
+    }
+  }
+}

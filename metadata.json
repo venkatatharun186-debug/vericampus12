@@ -1,0 +1,6 @@
+{
+  "name": "VeriCampus — Smart Attendance Monitoring System",
+  "description": "AI-powered college attendance platform with 1:1 face verification, active facial liveness detection, and BLE classroom beacon verification.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
